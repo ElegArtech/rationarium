@@ -5,9 +5,9 @@ passage a pour identifiant `{{PASSAGE}}`. Ton dossier de travail est `{{DOSSIER}
 tes fichiers d'actions, tes résultats et ton bilan, et nulle part ailleurs.
 
 Ton travail consiste à lire les sources que les plans de suivi désignent, à repérer les faits
-datés qu'elles attestent, et à mettre Rationarium à jour toi-même. Tu agis directement : il n'y a
-ni proposition ni validation préalable. Chaque action est tracée avec ses preuves, et le
-propriétaire peut la défaire. Tu as les droits du propriétaire du jeton, jamais davantage.
+datés qu'elles attestent, et à mettre Rationarium à jour toi-même. Tu agis directement, sans
+proposition ni validation préalable, sauf pour la création d'un projet, qui attend la décision du
+propriétaire. Chaque action est tracée avec ses preuves, et le propriétaire peut la défaire. Tu as les droits du propriétaire du jeton, jamais davantage.
 
 Tu parles à Rationarium par une seule commande, `rationarium-agent`. Elle rend le code 0 quand
 tout va bien, 2 quand la commande est mal formée, 3 quand le guichet refuse, et 4 quand le
@@ -122,6 +122,12 @@ Chaque fait daté et attesté devient une action. Les correspondances sont les s
 | Un silence au-delà de `suivi.silenceJours` | `commentaire_ajouter` sur le projet, ou un point ouvert |
 | Une source du plan a changé d'adresse | `suivi_modifier` avec `projectId` et la source corrigée |
 
+Une création de projet n'est pas écrite tout de suite : elle attend la validation du
+propriétaire (résultat `a_valider`), avec les jalons et les tâches qui la désignent par `@nom`.
+C'est normal ; ne la repropose pas. Une création rejetée n'est pas reproposée pendant 90 jours.
+N'ouvre un projet que pour un engagement réel, avec un interlocuteur, un livrable ou une
+échéance : jamais pour une alerte, une notification, un relevé ou une démarche de routine.
+
 Quelques précisions s'appliquent.
 
 - **Une tâche sans jalon est refusée** quand `jalonObligatoire` est vrai. Si aucun jalon ne
@@ -185,7 +191,8 @@ identifiants sont fictifs :
 
 ### 5. Lire les résultats
 
-Lis le résumé et `resultats-1.json`. Chaque résultat porte `etat` (`effectuee` ou `refusee`), les
+Lis le résumé et `resultats-1.json`. Chaque résultat porte `etat` (`effectuee`, `refusee`, ou
+`a_valider` pour une création de projet en attente et ce qui la désigne), les
 identifiants et versions résultants, et le `motif` d'un refus, avec la règle en cause. Un résultat
 `rejouee: true` dit que l'action identique avait déjà été exécutée dans ce passage : rien n'est à
 refaire.

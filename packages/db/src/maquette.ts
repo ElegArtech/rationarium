@@ -690,8 +690,10 @@ export async function peuplerMaquette(
    * reposés : ils portent des identifiants stables et connus, donc rien
    * d'autre n'est touché.
    */
+  // Le congé à cheval (`c90`) est effacé avec eux : un exemplaire laissé par
+  // un passage précédent chevaucherait les congés reposés ci-dessous.
   await prisma.leave.deleteMany({
-    where: { id: { in: CONGES.map((_, i) => idStable("c", i)) } },
+    where: { id: { in: [...CONGES.map((_, i) => idStable("c", i)), idStable("c", 90)] } },
   });
   for (const [i, c] of CONGES.entries()) {
     await prisma.leave.upsert({
@@ -732,9 +734,17 @@ export async function peuplerMaquette(
    * Il est posé à part parce que sa date est ABSOLUE : ancré sur le lundi
    * courant, il cesserait de chevaucher l'année dès la semaine suivante.
    */
-  const annee = lundi.getUTCFullYear();
+  //
+  // En fin d'année, les congés relatifs de la même personne tombent entre le
+  // 28 décembre et le 4 janvier, et la base refuse le chevauchement
+  // (`RG-CNG-25`). Le congé passe alors au 31 décembre suivant : il reste à
+  // cheval sur deux années, sans rien chevaucher.
+  const siens = CONGES.filter((c) => c.agent === CONGE_A_CHEVAL.agent);
+  const debutSiens = jour(Math.min(...siens.map((c) => c.debut))).getTime();
+  const finSiens = jour(Math.max(...siens.map((c) => c.fin))).getTime();
+  let annee = lundi.getUTCFullYear();
+  if (Date.UTC(annee, 11, 28) <= finSiens && Date.UTC(annee + 1, 0, 4) >= debutSiens) annee += 1;
   const idCheval = idStable("c", 90);
-  await prisma.leave.deleteMany({ where: { id: idCheval } });
   await prisma.leave.create({
     data: {
       id: idCheval,
