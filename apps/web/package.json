@@ -42,11 +42,11 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
     "typescript": "6.0.3",
-    "vite": "8.3.5",
+    "vite": "8.3.8",
     "vitest": "4.1.12"
   },
   "license": "MIT",
-  "author": "Alexandre Bergé",
+  "author": "Alexandre Berg\u00e9",
   "repository": {
     "type": "git",
     "url": "https://github.com/ElegArtech/rationarium.git"
